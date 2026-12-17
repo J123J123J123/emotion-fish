@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06122a">
+<title>情緒之魚 · Emotion Fish</title>
+<meta property="og:title" content="A fish for you 送你一條魚">
+<meta property="og:description" content="情緒之魚 · Emotion Fish">
+<link rel="stylesheet" href="fonts/lxgw-wenkai-tc.css">
+<style>
+  @font-face{font-family:'Caveat';src:url(fonts/caveat-latin-600-normal.woff2) format('woff2');font-weight:400 700;font-display:swap}
+  :root{--emo:#8fb8ff;--hi:#cfe2ff;--glow:rgba(143,184,255,.6)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#040b1c;color:#eaf2ff;font-family:'LXGW WenKai TC','Caveat',serif;min-height:100%}
+  body{background:radial-gradient(120% 70% at 50% 0%,#0d2a55 0%,#071a3a 40%,#040b1c 100%) fixed}
+  .en{font-family:'Caveat','LXGW WenKai TC',cursive}
+  .wrap{max-width:520px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+  /* 上方：給自己／給朋友 切換 */
+  .seg{display:flex;margin:4px auto 10px;width:max-content;border:1.5px solid rgba(207,226,255,.35);border-radius:30px;overflow:hidden;background:rgba(6,18,42,.6)}
+  .seg button{font:inherit;font-size:15px;color:#cfe2ff;background:none;border:0;padding:8px 16px;opacity:.7}
+  .seg button.on{background:var(--emo);color:#061226;opacity:1;font-weight:700}
+  .seg .en{font-size:18px}
+  #gift{display:none;text-align:center;margin:2px 0 8px;line-height:1.35;color:var(--hi);text-shadow:0 0 12px var(--glow)}
+  #gift.on{display:block} #gift .en{display:block;font-size:22px} #gift .zh{font-size:17px;opacity:.85}
+  /* 魚缸 */
+  #tank{position:relative;width:100%;aspect-ratio:4/5;border-radius:22px;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.5),0 0 30px var(--glow);background:#06213f}
+  #tank canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+  #sound{position:absolute;right:10px;top:10px;padding:6px 12px;border-radius:20px;background:rgba(4,12,28,.6);font-size:13px;color:#cfe2ff;pointer-events:none;transition:opacity .5s}
+  #sound.off{opacity:0}
+  #date{position:absolute;left:14px;bottom:10px;font-size:14px;opacity:.75;text-shadow:0 0 6px #000}
+  /* 句子卡片 */
+  #cards{display:grid;gap:10px;margin:16px 0}
+  .card{position:relative;padding:14px 46px 12px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    border:1px solid rgba(207,226,255,.16);cursor:pointer;transition:transform .2s,box-shadow .3s,border-color .3s}
+  .card:active{transform:scale(.98)}
+  .card.play{border-color:var(--emo);box-shadow:0 0 22px var(--glow)}
+  .card .big{font-size:24px;line-height:1.3}
+  .card .big.en{font-size:29px}
+  .card .small{font-size:15px;opacity:.55;margin-top:2px}
+  .card .small.en{font-size:19px}
+  .tk{transition:color .2s,text-shadow .2s}
+  .tk.lit{color:#fff;text-shadow:0 0 6px #fff,0 0 18px var(--emo)}
+  .card .ic{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;opacity:.75;fill:none;stroke:var(--hi);stroke-width:2.6;stroke-linecap:round}
+  .card .mine{position:absolute;right:40px;top:10px;width:16px;height:16px;fill:var(--emo);opacity:.9}
+  /* 按鈕 */
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{font:inherit;font-size:16px;color:#eaf2ff;background:rgba(6,18,42,.7);border:1.5px solid rgba(207,226,255,.35);border-radius:28px;padding:12px 8px;line-height:1.2}
+  .btn .en{display:block;font-size:19px;opacity:.75}
+  .btn.main{background:var(--emo);color:#061226;border-color:var(--emo);font-weight:700}
+  .btn.main .en{opacity:.8}
+  #toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;
+    background:rgba(4,12,28,.92);border:1px solid var(--emo);padding:10px 18px;border-radius:24px;font-size:16px;pointer-events:none;z-index:9}
+  #toast.on{opacity:1;transform:translateX(-50%)}
+  /* 紀念照 */
+  #ph{position:fixed;inset:0;background:rgba(2,6,16,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:8;padding:20px}
+  #ph.on{display:flex} #ph img{max-width:100%;max-height:78vh;border-radius:12px;box-shadow:0 0 30px var(--glow)}
+  #ph .hint{font-size:17px;text-align:center} #ph .hint .en{display:block;font-size:20px;opacity:.75}
+  /* 游走了 */
+  #gone{display:none;text-align:center;padding-top:16vh}
+  #gone.on{display:block} #gone canvas{width:100%;height:42vh}
+  #gone .en{display:block;font-size:30px;color:var(--hi);text-shadow:0 0 14px var(--glow)} #gone .zh{font-size:20px;opacity:.85}
+  footer{text-align:center;font-size:13px;opacity:.45;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap" id="main" style="display:none">
+  <div class="seg" id="seg"><button data-m="me"><span class="en">For me</span> 給自己</button><button data-m="you"><span class="en">For a friend</span> 給朋友</button></div>
+  <div id="gift"><span class="en">Someone drew this fish for you</span><span class="zh">有人畫了這條魚送給你</span></div>
+  <div id="tank"><canvas id="cv"></canvas><div id="sound">🔈 點一下開啟聲音 · Tap for sound</div><div id="date"></div></div>
+  <div id="cards"></div>
+  <div class="btns">
+    <button class="btn" id="save">下載紀念照<span class="en">Save photo</span></button>
+    <button class="btn main" id="share">分享給朋友<span class="en">Share with a friend</span></button>
+  </div>
+  <footer>情緒之魚 · Emotion Fish</footer>
+</div>
+<div class="wrap" id="gone"><canvas id="gcv"></canvas><span class="en">This fish has swum away</span><span class="zh">這條魚已經游走了</span></div>
+<div id="ph"><img id="phimg" alt=""><div class="hint">長按照片儲存<span class="en">Long-press to save</span></div><button class="btn" id="phclose" style="width:160px">關閉 <span class="en" style="display:inline">Close</span></button></div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script>
+'use strict';
+// ─────────────────────────────────────────────────────────────
+//  情緒之魚 · 回饋網頁（靜態網頁，放在 GitHub Pages）
+//   ?v=<visit>           I'm 版（給自己）：點句子播自己的錄音（沒有就播示範語音）
+//   ?v=<visit>&to=you    You're 版（給朋友）：句子改成 You are／你很…，播預錄語音
+//   &base=<網址>         素材位置（預設 config.js 的 Supabase 公開網址；展場電腦熱點用 /photos/）
+//  素材：<base><visit>/meta.json、photo、reef、fish.png、rescued_0..7.png、line_0..7.wav
+// ─────────────────────────────────────────────────────────────
+const qs = new URLSearchParams(location.search);
+const VISIT = (qs.get('v') || '').replace(/[^a-z0-9]/gi, '');
+const BASE = (qs.get('base') || (window.FB_CFG || {}).base || '/photos/').replace(/\/?$/, '/');
+const DIR = BASE + VISIT + '/';
+const $ = (id) => document.getElementById(id);
+const EMO_C = ['#78a0d7', '#9e8cff', '#ffc660', '#ff4c73', '#54e6c2', '#ff9e38'];
+const YOU = [['You are kind.', '你很善良'], ['You are happy.', '你很快樂'], ['You are smart.', '你很聰明'], ['You are strong.', '你很堅強'],
+             ['You are talented.', '你很有才能'], ['You are loved.', '你被深深愛著'], ['You are worthy.', '你很值得'], ["You're going to have a good day!", '你將會有美好的一天！']];
+let META = null, MODE = qs.get('to') === 'you' ? 'you' : 'me', LANG = 'zh';
+const hex2rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+function loadImg(src) { return new Promise((res) => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+
+// ── 聲音（手機瀏覽器：第一次點畫面之後才能出聲）──
+let ac = null, cur = null;
+const BUF = {};
+function unlock() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+  if (ac.state !== 'running') ac.resume();
+  try { const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } catch (e) {}
+  $('sound').classList.add('off');
+}
+['pointerup', 'touchend', 'click'].forEach((t) => document.addEventListener(t, unlock, { capture: true, passive: true }));
+function getBuf(url) {
+  if (!(url in BUF)) BUF[url] = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((b) => (b ? new Promise((res) => ac.decodeAudioData(b, res, () => res(null))) : null)).catch(() => null);
+  return BUF[url];
+}
+function stopAudio() { if (cur) { cur.src.onended = null; try { cur.src.stop(); } catch (e) {} cur.done && cur.done(); cur = null; } }
+async function playUrl(list, onStart, onEnd) {
+  unlock(); if (!ac) return;
+  for (const u of list) {
+    const b = await getBuf(u);
+    if (!b) continue;
+    stopAudio();
+    const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination);
+    cur = { src: s, done: onEnd };
+    s.onended = () => { if (cur && cur.src === s) { cur = null; onEnd && onEnd(); } };
+    s.start(); onStart && onStart(b.duration);
+    return true;
+  }
+  onEnd && onEnd(); return false;
+}
+function bubbleSound() {               // 點魚：輕柔的水泡音
+  unlock(); if (!ac) return;
+  const t = ac.currentTime;
+  for (let k = 0; k < 3; k++) {
+    const o = ac.createOscillator(), g = ac.createGain(), s = t + k * .07, f = 380 + Math.random() * 260;
+    o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 2.1, s + .12);
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.08, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + .16);
+    o.connect(g).connect(ac.destination); o.start(s); o.stop(s + .18);
+  }
+}
+
+// ── 句子卡片 ──
+const tokens = (text, lang) => (lang === 'zh' ? Array.from(text) : text.split(/(\s+)/).filter((w) => w.length));
+function lineText(i) {
+  const l = META.lines[i] || {};
+  if (MODE === 'you') { const y = l.you || {}; return { en: y.en || YOU[i][0], zh: y.zh || YOU[i][1] }; }
+  return { en: l.en || '', zh: l.zh || '' };
+}
+function renderCards() {
+  const other = LANG === 'zh' ? 'en' : 'zh';
+  const mic = '<svg class="mine" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11c0 4 3 7 7 7s7-3 7-7M12 18v4" stroke="currentColor" fill="none" stroke-width="2"/></svg>';
+  $('cards').innerHTML = META.lines.map((l, i) => {
+    const t = lineText(i);
+    const big = tokens(t[LANG], LANG).map((w) => `<span class="tk">${esc(w)}</span>`).join('');
+    return `<div class="card" data-i="${i}">${MODE === 'me' && l.voice ? mic : ''}<div class="big ${LANG}">${big}</div><div class="small ${other}">${esc(t[other])}</div>` +
+      `<svg class="ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none" opacity=".8"/><path d="M16 9c1.5 1.7 1.5 4.3 0 6M18.5 6.5c3 3.3 3 7.7 0 11"/></svg></div>`;
+  }).join('');
+  document.querySelectorAll('.card').forEach((c) => c.addEventListener('click', () => playLine(+c.dataset.i)));
+  document.querySelectorAll('#seg button').forEach((b) => b.classList.toggle('on', b.dataset.m === MODE));
+  $('gift').classList.toggle('on', MODE === 'you');
+}
+let kara = null;
+function playLine(i) {
+  const n = String(i + 1).padStart(2, '0'), l = META.lines[i] || {};
+  const list = MODE === 'you' ? [`audio/${LANG}/you_${n}.wav`]
+    : [...(l.voice && l.file ? [DIR + l.file] : []), `audio/${LANG}/${n}.wav`];   // 自己的錄音；沒有就播示範語音
+  const card = document.querySelector(`.card[data-i="${i}"]`);
+  document.querySelectorAll('.card').forEach((c) => { c.classList.remove('play'); c.querySelectorAll('.tk').forEach((t) => t.classList.remove('lit')); });
+  card.classList.add('play');
+  const tks = [...card.querySelectorAll('.big .tk')].filter((t) => t.textContent.trim());
+  playUrl(list, (dur) => { kara = { tks, t0: performance.now(), dur: Math.max(.4, dur) * 1000 }; FISH.wag = 1; },
+    () => { kara = null; card.classList.remove('play'); tks.forEach((t) => t.classList.add('lit')); setTimeout(() => tks.forEach((t) => t.classList.remove('lit')), 900); });
+}
+function karaTick(now) {                // 卡拉 OK：依音檔長度平均分配每個字的時間
+  if (!kara) return;
+  const k = clamp((now - kara.t0) / kara.dur, 0, 1), m = Math.ceil(k * kara.tks.length);
+  kara.tks.forEach((t, j) => t.classList.toggle('lit', j < m));
+}
+
+// ── 魚缸：情緒色柔光、你的魚擺尾游動、8 隻被救的魚繞著游、浮游光點與氣泡 ──
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, IMG = { reef: null, fish: null, res: [] }, EC = [143, 184, 255];
+const FISH = { x: .5, y: .5, dash: -9, wag: 0, bub: [] };
+const motes = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, s: .2 + Math.random() * .6, p: Math.random() * 6 }));
+function resize() { const r = cv.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', resize);
+function glow(x, y, r, c, a) { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// 擺尾：把魚圖切成直條，越靠近尾巴（左邊）上下擺得越大（sine 波）
+function wavyFish(im, cx, cy, s, ph, amp, flip) {
+  if (!im) return;
+  const N = 28, sw = im.width / N;
+  ctx.save(); ctx.translate(cx, cy); if (flip) ctx.scale(-1, 1);
+  for (let k = 0; k < N; k++) {
+    const u = k / N, tail = Math.pow(1 - u, 1.6);
+    const dy = Math.sin(ph - u * 4.2) * amp * s * tail;
+    ctx.drawImage(im, k * sw, 0, sw + 1, im.height, -s / 2 + u * s, -s / 2 + dy, s / N + 1, s);
+  }
+  ctx.restore();
+}
+function drawTank(now) {
+  const t = now / 1000;
+  ctx.clearRect(0, 0, W, H);
+  if (IMG.reef) {                                    // 珊瑚礁背景（cover），緩慢呼吸
+    const im = IMG.reef, sc = Math.max(W / im.width, H / im.height) * (1.04 + .02 * Math.sin(t * .2));
+    ctx.drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc);
+    ctx.fillStyle = 'rgba(4,14,34,.28)'; ctx.fillRect(0, 0, W, H);
+  } else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0e3a6a'); g.addColorStop(1, '#041228'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  ctx.globalCompositeOperation = 'lighter';
+  motes.forEach((m) => { const y = ((m.y - t * .012 * m.s) % 1 + 1) % 1; glow((m.x + .02 * Math.sin(t * .3 + m.p)) * W, y * H, m.r * 3, [200, 230, 255], .18 + .12 * Math.sin(t + m.p)); });
+  ctx.globalCompositeOperation = 'source-over';
+  // 你的魚：中央緩慢游動、上下漂浮；點一下 → 甩尾衝刺一小段再游回來
+  const S = Math.min(W, H) * .5, dk = t - FISH.dash, dash = dk < 1.6 ? Math.sin(Math.min(1, dk / 1.6) * Math.PI) : 0;
+  FISH.wag = Math.max(0, FISH.wag - .012);
+  const fx = W * (.5 + .05 * Math.sin(t * .35)) + dash * W * .22, fy = H * (.46 + .03 * Math.sin(t * .6));
+  const amp = .05 + .05 * FISH.wag + .12 * dash, ph = t * (3 + 6 * dash + 2 * FISH.wag);
+  // 被救的 8 隻：繞著你的魚游；你的魚衝刺時一起轉身跟上
+  IMG.res.forEach((im, k) => {
+    if (!im) return;
+    const a = t * .32 + k / IMG.res.length * Math.PI * 2, rx = S * .78, ry = S * .42;
+    let x = fx + Math.cos(a) * rx, y = fy + Math.sin(a) * ry * (1 + .1 * Math.sin(t + k));
+    const fl = Math.sin(a) < 0;                       // 逆時針繞：上半圈往左、下半圈往右
+    const follow = dash, bx = fx - S * (.45 + (k % 4) * .16), by = fy + (k - 3.5) * S * .09;
+    x += (bx - x) * follow; y += (by - y) * follow;
+    const s = S * .3 * (.85 + .3 * ((k * 7) % 5) / 5);
+    ctx.globalAlpha = .9; wavyFish(im, x, y, s, t * 4 + k, .06, follow > .5 ? false : fl); ctx.globalAlpha = 1;
+  });
+  ctx.globalCompositeOperation = 'lighter'; glow(fx, fy, S * .75, EC, .35 + .15 * Math.sin(t * 1.3) + .2 * dash); ctx.globalCompositeOperation = 'source-over';
+  wavyFish(IMG.fish, fx, fy, S, ph, amp, false);
+  // 氣泡（衝刺時冒出情緒色泡泡；平時偶爾冒一串）
+  if (Math.random() < .03 || (dash > .1 && Math.random() < .6)) FISH.bub.push({ x: fx - S * .1 + (Math.random() - .5) * S * .4, y: fy + (Math.random() - .3) * S * .3, r: 2 + Math.random() * 6, v: 20 + Math.random() * 40, a: 1, c: dash > .1 });
+  FISH.bub = FISH.bub.filter((b) => (b.a -= .006) > 0 && b.y > -10);
+  FISH.bub.forEach((b) => { b.y -= b.v / 60; b.x += Math.sin(t * 3 + b.r) * .3; ctx.strokeStyle = b.c ? rgba(EC, .8 * b.a) : rgba([220, 240, 255], .5 * b.a); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); });
+  FISH.pos = [fx, fy, S];
+}
+cv.addEventListener('pointerdown', (e) => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, [fx, fy, S] = FISH.pos || [W / 2, H / 2, 100];
+  if (Math.hypot(x - fx, y - fy) < S * .55) { FISH.dash = performance.now() / 1000; bubbleSound(); }
+});
+function loop(now) { drawTank(now); karaTick(now); requestAnimationFrame(loop); }
+
+// ── 游走了（資料夾已過期或不存在）──
+function gone() {
+  $('gone').classList.add('on');
+  const g = $('gcv'), c = g.getContext('2d');
+  const draw = (now) => {
+    const r = g.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (g.width !== Math.round(r.width * d)) { g.width = Math.round(r.width * d); g.height = Math.round(r.height * d); }
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+    const t = now / 1000, x = ((t * .06) % 1.4 - .2) * r.width, y = r.height * (.5 + .12 * Math.sin(t * .8)), s = Math.min(r.width, r.height) * .22;
+    c.save(); c.translate(x, y); c.rotate(Math.sin(t * .8) * .1);
+    c.strokeStyle = 'rgba(207,226,255,.85)'; c.lineWidth = 2.5; c.shadowColor = 'rgba(143,184,255,.9)'; c.shadowBlur = 14;
+    c.beginPath(); c.ellipse(0, 0, s * .5, s * .26, 0, 0, 7);
+    const w = Math.sin(t * 6) * s * .08; c.moveTo(-s * .48, 0); c.lineTo(-s * .85, -s * .25 + w); c.lineTo(-s * .85, s * .25 + w); c.closePath(); c.stroke();
+    c.beginPath(); c.arc(s * .3, -s * .05, s * .04, 0, 7); c.fillStyle = '#fff'; c.fill(); c.restore();
+    for (let k = 0; k < 5; k++) { const p = ((t * .25 + k / 5) % 1); c.strokeStyle = `rgba(207,226,255,${.5 * (1 - p)})`; c.beginPath(); c.arc(x + s * .5, y - p * s * 1.4, 2 + k, 0, 7); c.stroke(); }
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+
+// ── 開始 ──
+async function start() {
+  if (!VISIT) return gone();
+  try {
+    const r = await fetch(DIR + 'meta.json', { cache: 'no-store' });
+    if (!r.ok) return gone();
+    META = await r.json();
+  } catch (e) { return gone(); }
+  if (!META || !Array.isArray(META.lines)) return gone();
+  LANG = META.lang === 'en' ? 'en' : 'zh';
+  const ec = META.emotion_color || EMO_C[META.emotion | 0] || '#8fb8ff';
+  EC = hex2rgb(ec);
+  document.documentElement.style.setProperty('--emo', ec);
+  document.documentElement.style.setProperty('--glow', rgba(EC, .55));
+  $('date').textContent = (META.date || '').replace(/-/g, '.');
+  $('main').style.display = '';
+  resize(); renderCards(); requestAnimationFrame(loop);
+  const F = META.files || {};
+  const [reef, fish, ...res] = await Promise.all([loadImg(F.reef && DIR + F.reef), loadImg(F.fish && DIR + F.fish), ...(F.rescued || []).map((x) => loadImg(DIR + x.file))]);
+  IMG = { reef, fish, res };
+  document.querySelectorAll('#seg button').forEach((b) => b.addEventListener('click', () => {
+    MODE = b.dataset.m; stopAudio(); renderCards();
+    const u = new URL(location.href); if (MODE === 'you') u.searchParams.set('to', 'you'); else u.searchParams.delete('to'); history.replaceState(null, '', u);
+  }));
+  $('save').addEventListener('click', () => { $('phimg').src = DIR + (F.photo || 'photo.jpg'); $('ph').classList.add('on'); });
+  $('phclose').addEventListener('click', () => $('ph').classList.remove('on'));
+  $('share').addEventListener('click', async () => {
+    const u = new URL(location.href); u.searchParams.set('to', 'you');
+    const data = { title: 'A fish for you 送你一條魚', text: 'A fish for you 送你一條魚', url: u.toString() };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u.toString()); toast('已複製連結 · Link copied'); }
+    catch (e) { prompt('複製這個連結 · Copy this link', u.toString()); }
+  });
+}
+start();
+</script>
+</body>
+</html>
